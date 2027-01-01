@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "name": "itsjustahug.zip",
+  "items": ["It's Just a Hug.sh", "itsjustahug"],
+  "items_opt": null,
+  "attr": {
+    "title": "It's Just a Hug",
+    "desc": "Local two-player bomb tag platformer for one handheld. Experimental R36S adaptation.",
+    "inst": "Requires updated PortMaster with its shared Love 11.5 runtime. Both players use the same handheld.",
+    "genres": ["action", "platformer"],
+    "porter": [],
+    "image": {},
+    "rtr": true,
+    "exp": true,
+    "runtime": null,
+    "reqs": [],
+    "arch": ["aarch64", "x86_64"]
+  }
+}

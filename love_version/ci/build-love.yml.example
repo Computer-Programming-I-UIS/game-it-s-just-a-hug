@@ -1,0 +1,41 @@
+# Optional: copy this file to .github/workflows/build-love.yml at repository root.
+name: Build IJAH LÖVE / R36S
+
+on:
+  push:
+    paths:
+      - 'love_version/**'
+      - 'shared_files/**'
+      - '.github/workflows/build-love.yml'
+    tags:
+      - 'r36s-v*'
+  pull_request:
+    paths:
+      - 'love_version/**'
+      - 'shared_files/**'
+      - '.github/workflows/build-love.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Lua for smoke tests
+        run: sudo apt-get update && sudo apt-get install -y lua5.4
+      - name: Build and test
+        run: python love_version/build.py --test
+      - name: Archive the release candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: ijah-love-build
+          path: |
+            love_version/dist/itsjustahug.zip
+            love_version/dist/itsjustahug.love
+          if-no-files-found: error

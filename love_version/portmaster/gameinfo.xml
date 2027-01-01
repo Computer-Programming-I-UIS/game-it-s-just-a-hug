@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gameList>
+  <game>
+    <path>./It's Just a Hug.sh</path>
+    <name>It's Just a Hug</name>
+    <desc>Juego de plataformas para dos jugadores en una sola consola. Pasa la bomba a tu rival antes de que explote.</desc>
+    <developer>Juan Sebastian Guerrero y Sebastián García Angarita</developer>
+    <genre>Action / Platformer</genre>
+    <players>2</players>
+    <image>./itsjustahug/cover.png</image>
+    <thumbnail>./itsjustahug/cover.png</thumbnail>
+  </game>
+</gameList>

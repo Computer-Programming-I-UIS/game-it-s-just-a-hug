@@ -26,6 +26,7 @@ class Player:
         self.isbomb =isbomb
         self.kaboom = False
         self.issepareted = True
+        self.score = 0
         
         
         self.control = control

@@ -75,6 +75,18 @@ class gamescreen(Scene):
         self.audio = audio
         self.bomb = SpriteSheet.SpriteSheet(bomb) 
         self.font = font
+        self.score_font = pygame.font.Font(
+            '../shared_files/data/fonts/monogram_extended.ttf',
+            70
+        )
+        self.player_skins = [
+            pygame.image.load(
+                '../shared_files/data/sprites/player01_skin.png'
+            ).convert_alpha(),
+            pygame.image.load(
+                '../shared_files/data/sprites/player02_skin.png'
+            ).convert_alpha()
+        ]
         self.max_maps = 10
         self.actual_map = 0
         self.choosed_map = False
@@ -93,7 +105,7 @@ class gamescreen(Scene):
         self.teleport_last_update = pygame.time.get_ticks()
         
         self.lastupdate = pygame.time.get_ticks()
-        self.time_max = 10
+        self.time_max = 60
         self.time_remaining = self.time_max
         self.time_after_explotionMax = 4
         self.time_after_explotion =  self.time_after_explotionMax        
@@ -212,6 +224,10 @@ class gamescreen(Scene):
                 self.player1.kaboom = True
                 self.player2.kaboom = True
                 if not self.explosion_played:
+                    winner = (
+                        self.player2 if self.player1.isbomb else self.player1
+                    )
+                    winner.score += 1
                     self.audio.play_explosion()
                     self.explosion_played = True
                 # Ejecutar explosion
@@ -260,12 +276,57 @@ class gamescreen(Scene):
         
         self.checkponchado()
         self.showbombacontador(screen, bomb)
+        self.show_scores(screen)
     def showbombacontador(self, screen, bomb):
         
         screen.blit(self.bomb.animation(0, 200, 200, 0.32,'green', 10), (15,15))
         # The 0.32 scale make than (200,200) -> (64,64)
         #screen.blit(, (27,27))
         screen.blit(self.text_time, self.text_time.get_rect(center=(45, 49)))
+
+    def show_scores(self, screen):
+        players = (self.player1, self.player2)
+        positions = (
+            (
+                sizeBlocks // 2,
+                (numBlocksY - 3) * sizeBlocks + sizeBlocks // 2
+            ),
+            (
+                (numBlocksX - 3) * sizeBlocks + sizeBlocks // 2,
+                (numBlocksY - 3) * sizeBlocks + sizeBlocks // 2
+            )
+        )
+
+        for index, (player, position) in enumerate(zip(players, positions)):
+            skin = self.player_skins[index]
+            counter_size = skin.get_width() + 4
+            counter_rect = pygame.Rect(
+                position,
+                (counter_size, counter_size)
+            )
+            border_color = (
+                'yellow'
+                if player.score >= players[1 - index].score
+                else 'red'
+            )
+            pygame.draw.rect(screen, border_color, counter_rect, 2)
+            screen.blit(
+                skin,
+                (counter_rect.x + 2, counter_rect.y + 2)
+            )
+
+            score = self.score_font.render(str(player.score), True, 'white')
+            if index == 0:
+                score_center = (
+                    counter_rect.x + 3 * counter_size // 2,
+                    counter_rect.centery - 3
+                )
+            else:
+                score_center = (
+                    counter_rect.x - counter_size // 2,
+                    counter_rect.centery - 3
+                )
+            screen.blit(score, score.get_rect(center=score_center))
         
     
     def checkponchado(self):

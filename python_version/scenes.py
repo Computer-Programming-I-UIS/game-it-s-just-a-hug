@@ -351,7 +351,6 @@ class mapSelector(Scene):
         self.selected_index = 0
         self.last_action = 0
         self.action_delay = 180
-        self.waiting_for_mouse_release = True
         self.maps = []
         for index in range(1, 11):
             image = pygame.image.load(
@@ -360,8 +359,7 @@ class mapSelector(Scene):
             self.maps.append(image)
 
     def reset_for_entry(self):
-        self.waiting_for_mouse_release = True
-        self.last_action = pygame.time.get_ticks()
+        self.last_action = 0
 
     def draw_arrow_button(self, screen, rect, direction):
         mouse_over = rect.collidepoint(pygame.mouse.get_pos())
@@ -403,7 +401,7 @@ class mapSelector(Scene):
         text = self.font.render("EDITAR", True, (255, 255, 255))
         screen.blit(text, text.get_rect(center=rect.center))
 
-    def show(self, screen):
+    def show(self, screen, mouse_click_up=False):
         super().show(screen)
 
         map_rect = pygame.Rect(3*sizeBlocks, 3*sizeBlocks//2,
@@ -435,12 +433,7 @@ class mapSelector(Scene):
         self.draw_arrow_button(screen, right_rect, 'right')
         self.draw_edit_button(screen, edit_rect)
 
-        mouse_pressed = pygame.mouse.get_pressed()[0]
-        if self.waiting_for_mouse_release:
-            if not mouse_pressed:
-                self.waiting_for_mouse_release = False
-            return
-        if not mouse_pressed:
+        if not mouse_click_up:
             return
 
         current_time = pygame.time.get_ticks()

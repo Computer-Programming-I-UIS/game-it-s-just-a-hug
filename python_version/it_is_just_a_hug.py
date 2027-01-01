@@ -39,6 +39,8 @@ clock = pygame.time.Clock()
 #---------Escena-----
 scene = 'T' # //'T' = TitleScreen / 'I' = Menu Inicio / 'G' = Juego / 'M' = Mapas / 'E' = Editor de Mapas / 'C' = Creditos / 'H' = ¿Cómo Jugar?
 previous_scene = None
+mouse_click_up = False
+map_selector_mouse_down = False
 
 #--------Title
 
@@ -88,11 +90,18 @@ scene_credits = creditsScreen(
 
 
 def events():
+    global mouse_click_up, map_selector_mouse_down
+    mouse_click_up = False
     for event in pygame.event.get():
         #print(event)
         if event.type == pygame.QUIT:
             pygame.quit()
             sys.exit()
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            map_selector_mouse_down = scene == 'M'
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+            mouse_click_up = map_selector_mouse_down
+            map_selector_mouse_down = False
 # playes initials
 
 
@@ -126,7 +135,7 @@ while True:
     elif scene == 'M':
         if previous_scene != 'M':
             scene_map_selector.reset_for_entry()
-        scene_map_selector.show(screen)
+        scene_map_selector.show(screen, mouse_click_up)
         scene = scene_map_selector.get_next_scene()
         
     

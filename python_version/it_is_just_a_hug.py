@@ -122,6 +122,8 @@ while True:
     elif scene == 'I':
         scene_menu.show(screen, titleSTitle)
         scene = scene_menu.get_next_scene()
+        if scene == 'G':
+            scene_game_screen.start_random_game()
     elif scene == 'G':
         scene_game_screen.show(screen, titleSBomb)
         scene = scene_game_screen.get_next_scene()

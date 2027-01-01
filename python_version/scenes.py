@@ -89,6 +89,20 @@ class gamescreen(Scene):
         self.text_time = font.render(str(self.time_remaining), True, 'white')
         self.load_maps()
 
+    def start_random_game(self):
+        self.actual_map = self.choose_playable_map()
+        if self.initialized:
+            self.load_map(self.actual_map)
+
+    def choose_playable_map(self):
+        available_maps = [
+            index for index in self.playable_maps
+            if index != self.actual_map
+        ]
+        if not available_maps:
+            available_maps = self.playable_maps
+        return random.choice(available_maps)
+
     def select_map(self, index):
         self.actual_map = index
         self.choosed_map = True
@@ -144,21 +158,24 @@ class gamescreen(Scene):
             self.change_map(self.maps)
     
     def change_map(self, maps):
-        #elije aletoriamente entre los mapas sin repetir y sin que este vacio
-        index = random.randint(1,self.max_maps)
-        while (index == self.actual_map):
-            index = random.randint(1,self.max_maps)
+        index = self.choose_playable_map()
         print("chossed map:", index)
         self.load_map(index)
         self.choosed_map = True
         
     def load_maps(self):
         self.maps = []
+        self.playable_maps = []
         for n in range(1,self.max_maps+1,1): # cuenta de 1 a max_maps    
             with open('../shared_files/data/maps/map'+str(n)+'.txt') as archivo:
                 level_map=archivo.readlines()
             img_mapa = pygame.image.load('../shared_files/data/maps/map'+str(n)+'.png').convert_alpha()
             self.maps.append((level_map, img_mapa))
+            if any('S' in row for row in level_map):
+                self.playable_maps.append(n)
+
+        if not self.playable_maps:
+            raise ValueError("No hay mapas con suelo disponibles para iniciar la partida.")
         
         
         

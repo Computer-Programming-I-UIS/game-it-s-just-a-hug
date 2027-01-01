@@ -74,6 +74,7 @@ def stage(root, version):
     game.mkdir(parents=True)
     for name in GAME_CODE:
         put_file(HERE / name, game / name)
+    (game / "VERSION").write_text(version + "\n", encoding="utf-8")
     shutil.copytree(SHARED, game / "data",
                     ignore=shutil.ignore_patterns("__pycache__", ".DS_Store", "Thumbs.db"))
     put_file(PORTMASTER / LAUNCHER, root / LAUNCHER)
@@ -161,6 +162,7 @@ def main():
         zip_tree(game, desktop)
         with zipfile.ZipFile(desktop) as z:
             assert set(GAME_CODE).issubset(z.namelist())
+            assert z.read("VERSION").decode("utf-8").strip() == version
             assert "data/fonts/monogram_extended.ttf" in z.namelist()
         zip_tree(root, port)
         check_port(port)

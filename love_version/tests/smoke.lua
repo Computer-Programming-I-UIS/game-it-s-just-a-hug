@@ -110,6 +110,8 @@ local function assertBombBehindTitle(screen)
 end
 frame() -- title
 assertBombBehindTitle("title")
+assert(labels[1]=="2 JUGADORES  ·  R36S  ·  v"..read("VERSION"):match("^%s*(.-)%s*$"),
+    "Title screen must show the game version from VERSION")
 press("start") -- menu
 assertBombBehindTitle("menu")
 press("dpdown");press("a") -- maps

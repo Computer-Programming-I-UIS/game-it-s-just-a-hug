@@ -12,6 +12,7 @@ local maps,images,fonts,sounds,quads = {},{},{},{},{}
 local elapsed,accum = 0,0
 local activePad
 local music
+local gameVersion
 
 local axisHeld={x=0,y=0}
 
@@ -53,6 +54,8 @@ local function sheet(im,w,h,n,rows)
 end
 function love.load()
     math.randomseed(os.time())
+    local versionText=assert(love.filesystem.read("VERSION"))
+    gameVersion=versionText:match("^%s*(.-)%s*$")
     g.setDefaultFilter("nearest","nearest")
     love.mouse.setVisible(false)
     for _,s in ipairs({24,32,40,44,48,56,60,72,90}) do
@@ -265,7 +268,7 @@ local function title()
     draw(images.title,0,ARENA_Y)
     draw(images.blue,0,ARENA_Y)
     draw(images.red,0,ARENA_Y)
-    label("2 JUGADORES  ·  R36S",40,0,35,W,muted)
+    label("2 JUGADORES  ·  R36S  ·  v"..gameVersion,40,0,35,W,muted)
     if math.floor(elapsed*2)%2==0 then
         label("Pulsa START o A para continuar",48,20,745,W-40,white)
     end

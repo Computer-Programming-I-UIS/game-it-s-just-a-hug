@@ -6,6 +6,7 @@ Created on Tue Mar 14 10:15:38 2023
 """
 import pygame
 import numpy as np
+import random
 # Blocks
 # Tamaño de los Bloques
 sizeBlocks = 32
@@ -33,6 +34,7 @@ class Player:
         
         self.stopmove=False
         self.reset_frame = False
+        self.port = False
 
         self.x_acceleration = 0
         self.y_acceleration = 1
@@ -87,6 +89,7 @@ class Player:
         # Reposicion al jugador para la siguiente ronda
         self.player.left = left
         self.player.top = top
+        self.port = False
         
         
     def draw(self, screen, otherplayer):
@@ -134,7 +137,7 @@ class Player:
     def stopMove(self, status): 
         self.stopmove = status
         
-    def move(self, bloques):
+    def move(self, bloques, teleports=()):
         
         if self.stopmove:
             return
@@ -169,6 +172,8 @@ class Player:
                 self.y_speed += self.y_acceleration
         else:
             self.y_speed = 0
+
+        self.check_teleports(teleports)
 
         # # Intentar mover al jugador lo máximo posible
         # player_shadow = self.player.move(self.player.left + self.x_speed, self.player.top + self.y_speed)
@@ -226,6 +231,40 @@ class Player:
             # Mover jugador
             self.player.left = player_shadow.left
             self.player.top = player_shadow.top
+
+    def check_teleports(self, teleports):
+        if not teleports:
+            self.port = False
+            return
+
+        if self.port:
+            teleport_distance = sizeBlocks * 2
+            if not any(
+                (self.player.left - teleport.left) ** 2
+                + (self.player.top - teleport.top) ** 2
+                < teleport_distance ** 2
+                for teleport in teleports
+            ):
+                self.port = False
+            return
+
+        source = next(
+            (teleport for teleport in teleports
+             if self.player.colliderect(teleport)),
+            None
+        )
+        if source is None:
+            return
+
+        destinations = [teleport for teleport in teleports if teleport is not source]
+        if not destinations:
+            return
+
+        destination = random.choice(destinations)
+        self.player.topleft = destination.topleft
+        self.x_speed = 0
+        self.y_speed = 0
+        self.port = True
 
     def check_keys(self):
         self.keys = pygame.key.get_pressed()

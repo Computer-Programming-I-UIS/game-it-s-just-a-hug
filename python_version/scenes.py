@@ -79,6 +79,18 @@ class gamescreen(Scene):
         self.actual_map = 0
         self.choosed_map = False
         self.initialized = False
+        teleport_sprite = pygame.image.load(
+            '../shared_files/data/sprites/teleport.png'
+        ).convert_alpha()
+        self.teleport_frames = [
+            pygame.transform.scale(
+                teleport_sprite.subsurface((frame * 64, 0, 64, 64)),
+                (sizeBlocks, sizeBlocks)
+            )
+            for frame in range(8)
+        ]
+        self.teleport_frame = 0
+        self.teleport_last_update = pygame.time.get_ticks()
         
         self.lastupdate = pygame.time.get_ticks()
         self.time_max = 10
@@ -113,6 +125,7 @@ class gamescreen(Scene):
         self.actual_map = index
         self.fondo = self.maps[index-1][1]
         self.tiles = []
+        self.teleports = []
 
         for raw, index_row in zip(self.maps[index-1][0], range(len(self.maps[index-1][0]))):
             for letter, index_letter in zip(raw, range(len(raw))):
@@ -123,6 +136,13 @@ class gamescreen(Scene):
                         sizeBlocks,
                         sizeBlocks,
                         4
+                    ))
+                elif letter == 'P':
+                    self.teleports.append(pygame.Rect(
+                        sizeBlocks * index_letter,
+                        sizeBlocks * index_row,
+                        sizeBlocks,
+                        sizeBlocks
                     ))
 
         positionP1 = findPosition(self.maps[index-1][0], "1")
@@ -217,14 +237,25 @@ class gamescreen(Scene):
             self.initial_Set()
             
         super().show(screen) # dibuja el fondo y el mapa
+
+        current_time = pygame.time.get_ticks()
+        elapsed = current_time - self.teleport_last_update
+        if elapsed >= 100:
+            frames_elapsed = elapsed // 100
+            self.teleport_frame = (
+                self.teleport_frame + frames_elapsed
+            ) % len(self.teleport_frames)
+            self.teleport_last_update += frames_elapsed * 100
+        for teleport in self.teleports:
+            screen.blit(self.teleport_frames[self.teleport_frame], teleport)
         
         self.timecount() #update timer
         
         
-        self.player2.move(self.player2.closest_object(self.tiles))
+        self.player2.move(self.player2.closest_object(self.tiles), self.teleports)
         self.player2.draw(screen,self.player1)
         
-        self.player1.move(self.player1.closest_object(self.tiles))
+        self.player1.move(self.player1.closest_object(self.tiles), self.teleports)
         self.player1.draw(screen, self.player2)
         
         self.checkponchado()

@@ -81,16 +81,45 @@ class gamescreen(Scene):
         self.musica = musica        
         self.bomb = SpriteSheet.SpriteSheet(bomb) 
         self.font = font
-        self.max_maps = 5 # numero maximo de mapas por cargar
+        self.max_maps = 10
         self.actual_map = 0
         self.choosed_map = False
+        self.initialized = False
         
         self.lastupdate = pygame.time.get_ticks()
         self.time_max = 10
         self.time_remaining = self.time_max
         self.time_after_explotionMax = 4
         self.time_after_explotion =  self.time_after_explotionMax        
+        self.text_time = font.render(str(self.time_remaining), True, 'white')
         self.load_maps()
+
+    def select_map(self, index):
+        self.actual_map = index
+        self.choosed_map = True
+        if self.initialized:
+            self.load_map(index)
+
+    def load_map(self, index):
+        self.actual_map = index
+        self.fondo = self.maps[index-1][1]
+        self.tiles = []
+
+        for raw, index_row in zip(self.maps[index-1][0], range(len(self.maps[index-1][0]))):
+            for letter, index_letter in zip(raw, range(len(raw))):
+                if letter == 'S':
+                    self.tiles.append(bordered_block(
+                        sizeBlocks*index_letter,
+                        sizeBlocks*index_row,
+                        sizeBlocks,
+                        sizeBlocks,
+                        4
+                    ))
+
+        positionP1 = findPosition(self.maps[index-1][0], "1")
+        positionP2 = findPosition(self.maps[index-1][0], "2")
+        self.player1.respawn(positionP1[0], positionP1[1])
+        self.player2.respawn(positionP2[0], positionP2[1])
         
     def initial_Set(self):
         #SpritesSheets
@@ -112,29 +141,21 @@ class gamescreen(Scene):
         bomb = bool(random.getrandbits(1)) #define quien tiene la bomba
         self.player1 = Player(positionP1[0], positionP1[1], sizeBlocks, sizeBlocks*2, player1, control1, bomb)
         self.player2 = Player(positionP2[0], positionP2[1], sizeBlocks, sizeBlocks*2, player2, control2, not bomb)
+        self.initialized = True
+
+        if self.actual_map > 0:
+            self.load_map(self.actual_map)
+        else:
+            self.change_map(self.maps)
     
     def change_map(self, maps):
         #elije aletoriamente entre los mapas sin repetir y sin que este vacio
         index = random.randint(1,self.max_maps)
         while (index == self.actual_map):
             index = random.randint(1,self.max_maps)
-        self.actual_map = index
         print("chossed map:", index)
-        self.fondo = maps[index-1][1]
-        
-        self.tiles=[]
-        for raw, index_row in zip(maps[index-1][0],range(len(maps[index-1][0]))):
-            for letter,index_letter in zip(raw,range(len(raw))):
-                if letter == 'S':
-                    self.tiles.append(bordered_block(sizeBlocks*index_letter, sizeBlocks*index_row, sizeBlocks, sizeBlocks, 4))
-        # Una vez elegido el mapa, hacemos los cargues:
-        positionP1 = findPosition(self.maps[self.actual_map-1][0], "1")
-        positionP2 = findPosition(self.maps[self.actual_map-1][0], "2")
-        print(positionP2)
-        self.player1.respawn(positionP2[0], positionP2[1])
-        self.player2.respawn(positionP1[0], positionP1[1])
-        
-        self.choosed_map = True 
+        self.load_map(index)
+        self.choosed_map = True
         
     def load_maps(self):
         self.maps = []
@@ -176,9 +197,8 @@ class gamescreen(Scene):
     
     def show(self, screen, bomb):
         
-        if  self.choosed_map==False:
+        if not self.initialized:
             self.initial_Set()
-            self.change_map(self.maps)
             
         super().show(screen) # dibuja el fondo y el mapa
         
@@ -321,6 +341,126 @@ class mainMenu(Scene):
         if self.salir.mouseClicked(): 
             self.next_scene = 'E' 
             self.salir.clicked=False #Reseteo
+
+
+class mapSelector(Scene):
+    def __init__(self, fondo, musica, letra, font, game):
+        super().__init__(fondo, musica, letra)
+        self.font = font
+        self.game = game
+        self.selected_index = 0
+        self.last_action = 0
+        self.action_delay = 180
+        self.waiting_for_mouse_release = True
+        self.maps = []
+        for index in range(1, 11):
+            image = pygame.image.load(
+                '../shared_files/data/maps/map{0}.png'.format(index)
+            ).convert_alpha()
+            self.maps.append(image)
+
+    def reset_for_entry(self):
+        self.waiting_for_mouse_release = True
+        self.last_action = pygame.time.get_ticks()
+
+    def draw_arrow_button(self, screen, rect, direction):
+        mouse_over = rect.collidepoint(pygame.mouse.get_pos())
+        pygame.draw.rect(screen, (53, 140, 66), rect, border_radius=2)
+        pygame.draw.rect(
+            screen,
+            (255, 255, 255) if mouse_over else (150, 150, 150),
+            rect,
+            4 if mouse_over else 1,
+            border_radius=2
+        )
+
+        center_x = rect.centerx
+        center_y = rect.centery
+        if direction == 'left':
+            points = [
+                (center_x + 18, center_y - 18),
+                (center_x - 18, center_y),
+                (center_x + 18, center_y + 18)
+            ]
+        else:
+            points = [
+                (center_x - 18, center_y - 18),
+                (center_x + 18, center_y),
+                (center_x - 18, center_y + 18)
+            ]
+        pygame.draw.polygon(screen, (255, 255, 255), points)
+
+    def draw_edit_button(self, screen, rect):
+        mouse_over = rect.collidepoint(pygame.mouse.get_pos())
+        pygame.draw.rect(screen, (53, 140, 66), rect, border_radius=2)
+        pygame.draw.rect(
+            screen,
+            (255, 255, 255) if mouse_over else (150, 150, 150),
+            rect,
+            4 if mouse_over else 1,
+            border_radius=2
+        )
+        text = self.font.render("EDITAR", True, (255, 255, 255))
+        screen.blit(text, text.get_rect(center=rect.center))
+
+    def show(self, screen):
+        super().show(screen)
+
+        map_rect = pygame.Rect(3*sizeBlocks, 3*sizeBlocks//2,
+                               (numBlocksX-6)*sizeBlocks, 15*sizeBlocks)
+        pygame.draw.rect(screen, (53, 140, 66), map_rect)
+        pygame.draw.rect(
+            screen,
+            (255, 255, 255) if map_rect.collidepoint(pygame.mouse.get_pos()) else (150, 150, 150),
+            map_rect,
+            4 if map_rect.collidepoint(pygame.mouse.get_pos()) else 1
+        )
+        map_image = pygame.transform.scale(
+            self.maps[self.selected_index],
+            (map_rect.width-4, map_rect.height-4)
+        )
+        screen.blit(map_image, (map_rect.x+2, map_rect.y+2))
+
+        left_rect = pygame.Rect(sizeBlocks//2,
+                                screen.get_height()/2-3*sizeBlocks//2,
+                                2*sizeBlocks, 3*sizeBlocks)
+        right_rect = pygame.Rect(screen.get_width()-5*sizeBlocks//2,
+                                 screen.get_height()/2-3*sizeBlocks//2,
+                                 2*sizeBlocks, 3*sizeBlocks)
+        edit_rect = pygame.Rect(screen.get_width()-5*sizeBlocks//2,
+                                screen.get_height()/2+2*sizeBlocks,
+                                2*sizeBlocks, sizeBlocks)
+
+        self.draw_arrow_button(screen, left_rect, 'left')
+        self.draw_arrow_button(screen, right_rect, 'right')
+        self.draw_edit_button(screen, edit_rect)
+
+        mouse_pressed = pygame.mouse.get_pressed()[0]
+        if self.waiting_for_mouse_release:
+            if not mouse_pressed:
+                self.waiting_for_mouse_release = False
+            return
+        if not mouse_pressed:
+            return
+
+        current_time = pygame.time.get_ticks()
+        if current_time-self.last_action < self.action_delay:
+            return
+
+        mouse_pos = pygame.mouse.get_pos()
+        if left_rect.collidepoint(mouse_pos):
+            self.selected_index = max(0, self.selected_index-1)
+            self.last_action = current_time
+        elif right_rect.collidepoint(mouse_pos):
+            self.selected_index = min(9, self.selected_index+1)
+            self.last_action = current_time
+        elif edit_rect.collidepoint(mouse_pos):
+            self.last_action = current_time
+            self.next_scene = 'E'
+        elif map_rect.collidepoint(mouse_pos):
+            self.game.select_map(self.selected_index+1)
+            self.last_action = current_time
+            self.next_scene = 'G'
 
 
 class creditsScreen(Scene):

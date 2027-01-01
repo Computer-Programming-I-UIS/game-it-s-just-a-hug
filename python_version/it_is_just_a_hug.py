@@ -30,7 +30,7 @@ import pygame, sys
 pygame.init()
 
 
-from scenes import titleScreen, gamescreen, mainMenu, creditsScreen, Scene
+from scenes import titleScreen, gamescreen, mainMenu, creditsScreen, mapSelector, Scene
 
 size = (screen_size_x, screen_size_y) # Tamaño de la ventana
 screen = pygame.display.set_mode(size) #Crear ventana
@@ -38,6 +38,7 @@ clock = pygame.time.Clock()
 
 #---------Escena-----
 scene = 'T' # //'T' = TitleScreen / 'I' = Menu Inicio / 'G' = Juego / 'M' = Mapas / 'E' = Editor de Mapas / 'C' = Creditos / 'H' = ¿Cómo Jugar?
+previous_scene = None
 
 #--------Title
 
@@ -64,6 +65,13 @@ pixelFont = pygame.font.Font("../shared_files/data/fonts/monogram_extended.ttf",
 scene_menu = mainMenu(titleSBackground, musica, 'I', pixelFont, titleSBomb)
 scene_howtoplay = Scene(titleHow, musica, 'H')
 scene_game_screen = gamescreen(musica,'G',titleSBomb, pixelFont50)
+scene_map_selector = mapSelector(
+    titleSBackground,
+    musica,
+    'M',
+    pygame.font.Font("../shared_files/data/fonts/monogram_extended.ttf", 20),
+    scene_game_screen
+)
 
 #-------credits
 credits_title_font = pygame.font.Font("../shared_files/data/fonts/monogram_extended.ttf", 40)
@@ -114,6 +122,12 @@ while True:
     elif scene == 'C':
         scene_credits.show(screen)
         scene = scene_credits.get_next_scene()
+
+    elif scene == 'M':
+        if previous_scene != 'M':
+            scene_map_selector.reset_for_entry()
+        scene_map_selector.show(screen)
+        scene = scene_map_selector.get_next_scene()
         
     
     elif scene == 'E':
@@ -129,3 +143,4 @@ while True:
     #Actualizar pantalla
     pygame.display.flip()
     clock.tick(60)
+    previous_scene = scene

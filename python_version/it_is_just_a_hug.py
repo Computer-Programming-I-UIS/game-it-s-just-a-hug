@@ -29,6 +29,7 @@ import pygame, sys
 
 pygame.init()
 
+from audio import AudioManager
 
 from scenes import titleScreen, gamescreen, mainMenu, creditsScreen, mapSelector, Scene
 
@@ -52,8 +53,8 @@ titleSBomb = pygame.image.load("../shared_files/data/titleScreen/bombAnimation.p
 titleHow = pygame.image.load("../shared_files/data/titleScreen/pantalla controles.png").convert_alpha();
 titleSfade=0 #
 
-musica = 'Cargar cancion aqui'
-scene_title_screen=titleScreen(titleSBackground, musica, 'T',titleSBomb)
+audio = AudioManager()
+scene_title_screen=titleScreen(titleSBackground, audio, 'T',titleSBomb)
 pixelFont = pygame.font.Font("../shared_files/data/fonts/monogram_extended.ttf",35)
 pixelFont50 =pygame.font.Font("../shared_files/data/fonts/monogram_extended.ttf",50)
 textpresspace = pixelFont.render("Presione espacio para continuar", 0, 'gray30')
@@ -64,12 +65,12 @@ textpresspace = pixelFont.render("Presione espacio para continuar", 0, 'gray30')
 pixelFont = pygame.font.Font("../shared_files/data/fonts/monogram_extended.ttf",60)
 
 #----------------- Scenes
-scene_menu = mainMenu(titleSBackground, musica, 'I', pixelFont, titleSBomb)
-scene_howtoplay = Scene(titleHow, musica, 'H')
-scene_game_screen = gamescreen(musica,'G',titleSBomb, pixelFont50)
+scene_menu = mainMenu(titleSBackground, audio, 'I', pixelFont, titleSBomb)
+scene_howtoplay = Scene(titleHow, audio, 'H')
+scene_game_screen = gamescreen(audio,'G',titleSBomb, pixelFont50)
 scene_map_selector = mapSelector(
     titleSBackground,
-    musica,
+    audio,
     'M',
     pygame.font.Font("../shared_files/data/fonts/monogram_extended.ttf", 20),
     scene_game_screen
@@ -81,7 +82,7 @@ credits_section_font = pygame.font.Font("../shared_files/data/fonts/monogram_ext
 credits_body_font = pygame.font.Font("../shared_files/data/fonts/monogram_extended.ttf", 30)
 scene_credits = creditsScreen(
     titleSBackground,
-    musica,
+    audio,
     'C',
     credits_title_font,
     credits_section_font,
@@ -109,6 +110,7 @@ def events():
         
 while True:    
     events()
+    audio.update(scene)
     screen.fill(White) #color de fondo y limpia pantalla
     keys = pygame.key.get_pressed()
     #------------ ZONA DE DIBUJO -----------------#  

@@ -50,22 +50,16 @@ def findPosition(txtmap, number):
 
 class Scene():
     
-    def __init__(self, fondo, musica, letra):
+    def __init__(self, fondo, audio, letra):
         self.letra = letra
         self.next_scene=letra
         self.fondo = fondo
-        self.musica = musica
-        
-        #cargar musica
-        
+        self.audio = audio
     
     def show(self, screen):
         self.next_scene = self.letra
         #dibujar el fondo
         screen.blit(self.fondo,(0,0))
-                
-        #sonar musica
-        
     def get_next_scene(self):
         
         if pygame.key.get_pressed()[pygame.K_ESCAPE]:
@@ -75,10 +69,10 @@ class Scene():
 
    
 class gamescreen(Scene):
-    def __init__(self, musica, letra, bomb, font):
+    def __init__(self, audio, letra, bomb, font):
         self.letra = letra
         self.next_scene=letra        
-        self.musica = musica        
+        self.audio = audio
         self.bomb = SpriteSheet.SpriteSheet(bomb) 
         self.font = font
         self.max_maps = 10
@@ -91,6 +85,7 @@ class gamescreen(Scene):
         self.time_remaining = self.time_max
         self.time_after_explotionMax = 4
         self.time_after_explotion =  self.time_after_explotionMax        
+        self.explosion_played = False
         self.text_time = font.render(str(self.time_remaining), True, 'white')
         self.load_maps()
 
@@ -179,6 +174,9 @@ class gamescreen(Scene):
                 self.player2.stopMove(True)
                 self.player1.kaboom = True
                 self.player2.kaboom = True
+                if not self.explosion_played:
+                    self.audio.play_explosion()
+                    self.explosion_played = True
                 # Ejecutar explosion
                 if self.time_after_explotion ==0:
                     self.player1.stopMove(False)
@@ -188,6 +186,7 @@ class gamescreen(Scene):
                     # Iniciar contadores de nuevo
                     self.time_after_explotion = self.time_after_explotionMax
                     self.time_remaining = self.time_max
+                    self.explosion_played = False
                     
                     #Limpiar estados
                     self.player1.kaboom = False
@@ -244,6 +243,7 @@ class gamescreen(Scene):
             # si ya se habian separado y ahora se estan tocando
             self.player1.isbomb = not self.player1.isbomb # Invierte estados si tiene o no la bomba
             self.player2.isbomb = not self.player1.isbomb # Es lo contrario de del player 1
+            self.audio.play_button()
             self.player1.issepareted = False
             self.player2.issepareted = False
       
@@ -255,8 +255,8 @@ class gamescreen(Scene):
 
 
 class titleScreen(Scene):
-    def __init__(self, fondo, musica, letra, bomb):
-        super().__init__(fondo, musica, letra)        
+    def __init__(self, fondo, audio, letra, bomb):
+        super().__init__(fondo, audio, letra)
         self.titleSfade=0
         self.last_update=pygame.time.get_ticks()
         self.showtext = True
@@ -297,13 +297,13 @@ class titleScreen(Scene):
         if(self.titleSfade >= 40): self.next_scene = 'I' 
  
 class mainMenu(Scene):
-    def __init__(self, fondo, musica, letra, fuente, bomb):
-        super().__init__(fondo, musica, letra)
-        self.jugar = textbutton('Jugar', fuente)
-        self.mapas = textbutton('Mapas', fuente)
-        self.credits = textbutton('Créditos', fuente)
-        self.howtoplay = textbutton('¿Cómo Jugar?', fuente)
-        self.salir = textbutton('Salir', fuente)
+    def __init__(self, fondo, audio, letra, fuente, bomb):
+        super().__init__(fondo, audio, letra)
+        self.jugar = textbutton('Jugar', fuente, self.audio)
+        self.mapas = textbutton('Mapas', fuente, self.audio)
+        self.credits = textbutton('Créditos', fuente, self.audio)
+        self.howtoplay = textbutton('¿Cómo Jugar?', fuente, self.audio)
+        self.salir = textbutton('Salir', fuente, self.audio)
         self.bomb = SpriteSheet.SpriteSheet(bomb)
         
                 
@@ -344,8 +344,8 @@ class mainMenu(Scene):
 
 
 class mapSelector(Scene):
-    def __init__(self, fondo, musica, letra, font, game):
-        super().__init__(fondo, musica, letra)
+    def __init__(self, fondo, audio, letra, font, game):
+        super().__init__(fondo, audio, letra)
         self.font = font
         self.game = game
         self.selected_index = 0
@@ -429,6 +429,9 @@ class mapSelector(Scene):
                                 screen.get_height()/2+2*sizeBlocks,
                                 2*sizeBlocks, sizeBlocks)
 
+        self.audio.hover('map_selector_map', map_rect.collidepoint(pygame.mouse.get_pos()))
+        self.audio.hover('map_selector_left', left_rect.collidepoint(pygame.mouse.get_pos()))
+        self.audio.hover('map_selector_right', right_rect.collidepoint(pygame.mouse.get_pos()))
         self.draw_arrow_button(screen, left_rect, 'left')
         self.draw_arrow_button(screen, right_rect, 'right')
         #self.draw_edit_button(screen, edit_rect)
@@ -454,8 +457,8 @@ class mapSelector(Scene):
 
 
 class creditsScreen(Scene):
-    def __init__(self, fondo, musica, letra, title_font, section_font, body_font):
-        super().__init__(fondo, musica, letra)
+    def __init__(self, fondo, audio, letra, title_font, section_font, body_font):
+        super().__init__(fondo, audio, letra)
         self.title_font = title_font
         self.section_font = section_font
         self.body_font = body_font

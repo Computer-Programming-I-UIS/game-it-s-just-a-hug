@@ -7,11 +7,12 @@ Created on Sun Mar 19 20:00:57 2023
 import pygame
 
 class textbutton():
-    def __init__(self, text_string, font):
+    def __init__(self, text_string, font, audio):
         
         self.text_original = font.render(text_string, 0, 'white') #superficie con el texto animado   
         self.text = self.text_original
         self.clicked  = False
+        self.audio = audio
         
     
     def draw(self, screen, x, y):        
@@ -22,7 +23,9 @@ class textbutton():
         
     def update(self):
         pos = pygame.mouse.get_pos()
-        if (self.rect.collidepoint(pos)):
+        is_hovered = self.rect.collidepoint(pos)
+        self.audio.hover(self, is_hovered)
+        if is_hovered:
             self.text = pygame.transform.scale_by(self.text_original, 1.3)
             if pygame.mouse.get_pressed()[0]:
                 #Si ademas se presiona el boton

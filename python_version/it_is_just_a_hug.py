@@ -30,7 +30,7 @@ import pygame, sys
 pygame.init()
 
 
-from scenes import titleScreen, gamescreen, mainMenu, Scene
+from scenes import titleScreen, gamescreen, mainMenu, creditsScreen, Scene
 
 size = (screen_size_x, screen_size_y) # Tamaño de la ventana
 screen = pygame.display.set_mode(size) #Crear ventana
@@ -59,19 +59,24 @@ textpresspace = pixelFont.render("Presione espacio para continuar", 0, 'gray30')
 
 #--------------Main Menu
 pixelFont = pygame.font.Font("../shared_files/data/fonts/monogram_extended.ttf",60)
+
+#----------------- Scenes
 scene_menu = mainMenu(titleSBackground, musica, 'I', pixelFont, titleSBomb)
-
-#-----how to play screen 
 scene_howtoplay = Scene(titleHow, musica, 'H')
-#-------GAMESCREEN
-
-#Mapa del nivel
-
-#-----------------
 scene_game_screen = gamescreen(musica,'G',titleSBomb, pixelFont50)
 
-
-
+#-------credits
+credits_title_font = pygame.font.Font("../shared_files/data/fonts/monogram_extended.ttf", 40)
+credits_section_font = pygame.font.Font("../shared_files/data/fonts/monogram_extended.ttf", 35)
+credits_body_font = pygame.font.Font("../shared_files/data/fonts/monogram_extended.ttf", 30)
+scene_credits = creditsScreen(
+    titleSBackground,
+    musica,
+    'C',
+    credits_title_font,
+    credits_section_font,
+    credits_body_font
+)
 
 
 def events():
@@ -89,22 +94,11 @@ while True:
     events()
     screen.fill(White) #color de fondo y limpia pantalla
     keys = pygame.key.get_pressed()
-    #------------ ZONA DE DIBUJO -----------------#
-        
-    # #for block in tiles: block.draw(screen)
-    # print("--Player 1--")
-    # print("up: ", player1.player.top)
-    # print("left: ", player1.player.left)
-    # print("--Player 2--")
-    # print("up: ", player2.player.top)
-    # print("left: ", player2.player.left)
-    
-    
-    
+    #------------ ZONA DE DIBUJO -----------------#  
+    #//'T' = TitleScreen / 'I' = Menu Inicio / 'G' = Juego / 'M' = Mapas / 'E' = Editor de Mapas / 'C' = Creditos / 'H' = ¿Cómo Jugar?
     if scene == 'T':
         scene_title_screen.show(screen, titleSTitle, titleSPlayer1, titleSPlayer2, keys, textpresspace)
         scene = scene_title_screen.get_next_scene()
-        # Calcula el centro del texto para poder ubicarlo facilmente
         
     elif scene == 'I':
         scene_menu.show(screen, titleSTitle)
@@ -116,6 +110,10 @@ while True:
     elif scene == 'H':
         scene_howtoplay.show(screen)
         scene = scene_howtoplay.get_next_scene()
+
+    elif scene == 'C':
+        scene_credits.show(screen)
+        scene = scene_credits.get_next_scene()
         
     
     elif scene == 'E':

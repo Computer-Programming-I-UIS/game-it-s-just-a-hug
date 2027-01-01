@@ -321,4 +321,58 @@ class mainMenu(Scene):
         if self.salir.mouseClicked(): 
             self.next_scene = 'E' 
             self.salir.clicked=False #Reseteo
-            
+
+
+class creditsScreen(Scene):
+    def __init__(self, fondo, musica, letra, title_font, section_font, body_font):
+        super().__init__(fondo, musica, letra)
+        self.title_font = title_font
+        self.section_font = section_font
+        self.body_font = body_font
+
+    def draw_multiline(self, screen, text, y, font, color):
+        lines = text.split('\n')
+        for index, line in enumerate(lines):
+            rendered = font.render(line, True, color)
+            screen.blit(rendered, rendered.get_rect(
+                centerx=screen.get_width()/2,
+                top=y + index*font.get_linesize()
+            ))
+
+    def show(self, screen):
+        super().show(screen)
+
+        title = self.title_font.render("CRÉDITOS", True, (0, 0, 0))
+        screen.blit(title, title.get_rect(
+            centerx=screen.get_width()/2,
+            top=sizeBlocks/2
+        ))
+
+        section = (100, 100, 100)
+        body = (0, 0, 0)
+
+        self.draw_multiline(screen, "Programación", 2*sizeBlocks, self.section_font, section)
+        self.draw_multiline(screen,
+            "Sebastián García Angarita\nJuan Sebastian Guerrero Peña (Konat)",
+            3*sizeBlocks, self.body_font, body)
+
+        self.draw_multiline(screen, "Gráficos", 5*sizeBlocks, self.section_font, section)
+        self.draw_multiline(screen,
+            "Juan Sebastian Guerrero Peña (Konat)\nBayat Games bayat.itch.io",
+            6*sizeBlocks, self.body_font, body)
+
+        self.draw_multiline(screen, "Música", 8*sizeBlocks, self.section_font, section)
+        self.draw_multiline(screen,
+            "Fesliyan Studios music www.fesliyanstudios.com\nPatrick de Arteaga patrickdearteaga.com",
+            9*sizeBlocks, self.body_font, body)
+
+        self.draw_multiline(screen, "Efectos Sonoros", 11*sizeBlocks, self.section_font, section)
+        self.draw_multiline(screen,
+            "Partners in Rhyme www.PartnersInRhyme.com\nFree Sound Effects www.freesoundeffects.com",
+            12*sizeBlocks, self.body_font, body)
+
+        self.draw_multiline(screen, "Agradecimientos", 14*sizeBlocks, self.section_font, section)
+        self.draw_multiline(screen,
+            "Alex Julián Mantilla Ríos - Tutor de la Universidad Industrial de Santander\n"
+            "Camilo Eduardo Rojas - Profesor de la Universidad Industrial de Santander",
+            15*sizeBlocks, self.body_font, body)

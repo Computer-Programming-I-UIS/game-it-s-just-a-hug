@@ -431,7 +431,7 @@ class mapSelector(Scene):
 
         self.draw_arrow_button(screen, left_rect, 'left')
         self.draw_arrow_button(screen, right_rect, 'right')
-        self.draw_edit_button(screen, edit_rect)
+        #self.draw_edit_button(screen, edit_rect)
 
         if not mouse_click_up:
             return
@@ -447,9 +447,6 @@ class mapSelector(Scene):
         elif right_rect.collidepoint(mouse_pos):
             self.selected_index = min(9, self.selected_index+1)
             self.last_action = current_time
-        elif edit_rect.collidepoint(mouse_pos):
-            self.last_action = current_time
-            self.next_scene = 'E'
         elif map_rect.collidepoint(mouse_pos):
             self.game.select_map(self.selected_index+1)
             self.last_action = current_time
